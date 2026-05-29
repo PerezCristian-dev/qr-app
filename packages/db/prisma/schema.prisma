@@ -1,0 +1,750 @@
+// =============================================================================
+// Mesero — database schema
+//
+// Multi-tenancy: every business-data table has a `tenantId` column.
+// Enforcement happens at the application layer (see packages/db/src/client.ts)
+// AND via Postgres Row-Level Security (see prisma/migrations/.../rls.sql).
+//
+// Money: all amounts stored as INTEGER in centavos (DOP × 100). Never floats.
+//   525 pesos = 52500 in the DB.
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// TENANTS
+// A Tenant is the parent entity for one restaurant business.
+// A single Tenant may have multiple physical Restaurants (locations).
+// ============================================================
+
+model Tenant {
+  id              String   @id @default(cuid())
+  slug            String   @unique          // "sabor-criollo"
+  name            String                    // "Sabor Criollo SRL"
+  rnc             String?  @unique          // Dominican tax ID
+  status          TenantStatus @default(ACTIVE)
+
+  // Pricing tier
+  plan            PricingPlan  @default(FREE)
+  platformFeePct  Decimal  @default(1.5) @db.Decimal(5, 2)  // % we take on digital orders
+
+  // Onboarding
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  activatedAt     DateTime?
+
+  // Settings (JSON for flexibility — see types.ts for shape)
+  settings        Json     @default("{}")
+
+  // e-CF (electronic fiscal compliance)
+  ecfEnabled        Boolean    @default(false)
+  ecfStatus         EcfStatus  @default(NONE)
+  ecfRnc            String?
+  ecfBusinessName   String?
+  ecfCertExpiry     DateTime?
+  ecfProviderId     String?
+  ecfProviderToken  String?    // store encrypted in app layer
+  ecfOnboardingData Json?
+
+  // Relations
+  restaurants     Restaurant[]
+  users           UserOnTenant[]
+  ncfRanges       NcfRange[]
+  auditLogs       AuditLog[]
+
+  @@index([slug])
+  @@index([status])
+}
+
+enum TenantStatus {
+  PENDING       // signed up, not yet activated
+  ACTIVE
+  SUSPENDED     // billing or compliance issue
+  CHURNED       // left the platform
+}
+
+enum PricingPlan {
+  FREE          // free + transaction fee
+  PRO           // future paid tier
+}
+
+enum EcfStatus {
+  NONE
+  PENDING_PAYMENT
+  PENDING_REVIEW
+  IN_PROGRESS
+  ACTIVE
+  SUSPENDED
+  REJECTED
+}
+
+enum OrderEcfStatus {
+  NONE
+  PENDING
+  ISSUED
+  FAILED
+  EXEMPT
+}
+
+// ============================================================
+// RESTAURANTS — physical locations under a tenant
+// Most tenants will have 1, but chains can have many.
+// ============================================================
+
+model Restaurant {
+  id              String   @id @default(cuid())
+  tenantId        String
+  slug            String                    // "sabor-criollo-piantini"
+  name            String
+  tagline         Json?                     // { es: "...", en: "..." }
+  address         String?
+  city            String?
+  province        String?                   // Distrito Nacional, Santiago, etc.
+  phone           String?
+  whatsapp        String?
+  timezone        String   @default("America/Santo_Domingo")
+
+  // Branding
+  logoUrl         String?
+  primaryColor    String?                   // hex
+  coverImageUrl   String?
+
+  // Operations
+  isOpen          Boolean  @default(true)
+  acceptsCash     Boolean  @default(true)
+  acceptsCard     Boolean  @default(true)
+  acceptsTransfer Boolean  @default(true)
+
+  // Tax/billing config
+  itbisPct        Decimal  @default(18.0) @db.Decimal(5, 2)
+  applyServiceCharge Boolean @default(true)
+  servicePct      Decimal  @default(10.0) @db.Decimal(5, 2)
+
+  // Loyalty
+  loyaltyEnabled  Boolean  @default(false)
+  loyaltyTarget   Int      @default(5)
+  loyaltyReward   Json?                     // { es: "Postre gratis", en: "Free dessert" }
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tables          RestaurantTable[]
+  categories      MenuCategory[]
+  menuItems       MenuItem[]
+  modifierGroups  ModifierGroup[]
+  orders          Order[]
+  reviews         Review[]
+  loyaltyAccounts LoyaltyAccount[]
+  staffShifts     StaffShift[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId])
+  @@index([tenantId, isOpen])
+}
+
+// ============================================================
+// TABLES — physical tables. Each has a unique QR token.
+// ============================================================
+
+model RestaurantTable {
+  id            String   @id @default(cuid())
+  tenantId      String
+  restaurantId  String
+  number        String                      // "7", "Terraza-3", "VIP-1"
+  label         String?                     // human label
+  qrToken       String   @unique            // unguessable; lives in QR URL
+  capacity      Int?
+  isActive      Boolean  @default(true)
+  notes         String?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  orders        Order[]
+  sessions      TableSession[]
+
+  @@unique([restaurantId, number])
+  @@index([tenantId])
+  @@index([restaurantId, isActive])
+  @@index([qrToken])
+}
+
+// ============================================================
+// TABLE SESSIONS — when a group sits down, scans, and starts ordering
+// One session can have multiple orders (e.g. each diner orders separately).
+// ============================================================
+
+model TableSession {
+  id            String   @id @default(cuid())
+  tenantId      String
+  restaurantId  String
+  tableId       String
+
+  status        SessionStatus @default(ACTIVE)
+  openedAt      DateTime @default(now())
+  closedAt      DateTime?
+  guestCount    Int?
+
+  table         RestaurantTable @relation(fields: [tableId], references: [id])
+  orders        Order[]
+
+  @@index([tenantId])
+  @@index([restaurantId, status])
+  @@index([tableId, status])
+}
+
+enum SessionStatus {
+  ACTIVE
+  CLOSED
+  ABANDONED
+}
+
+// ============================================================
+// MENU
+// ============================================================
+
+model MenuCategory {
+  id            String   @id @default(cuid())
+  tenantId      String
+  restaurantId  String
+  slug          String                      // "desayuno"
+  nameEs        String
+  nameEn        String?
+  position      Int      @default(0)
+  isActive      Boolean  @default(true)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  items         MenuItem[]
+
+  @@unique([restaurantId, slug])
+  @@index([tenantId])
+  @@index([restaurantId, position])
+}
+
+model MenuItem {
+  id            String   @id @default(cuid())
+  tenantId      String
+  restaurantId  String
+  categoryId    String
+
+  slug          String
+  nameEs        String
+  nameEn        String?
+  descriptionEs String?
+  descriptionEn String?
+
+  // Price in centavos (DOP × 100). 525 pesos = 52500.
+  priceCents    Int
+  imageUrl      String?
+  emoji         String?  // for placeholder when no image
+
+  // Tags for filtering
+  isVegetarian  Boolean  @default(false)
+  isGlutenFree  Boolean  @default(false)
+  isLactoseFree Boolean  @default(false)
+  isSpicy       Boolean  @default(false)
+  isPopular     Boolean  @default(false)
+  isAlcoholic   Boolean  @default(false)
+
+  // Operations
+  isActive      Boolean  @default(true)
+  isOutOfStock  Boolean  @default(false)
+  prepTimeMin   Int?     // estimated prep time in minutes
+
+  position      Int      @default(0)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  restaurant    Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category      MenuCategory   @relation(fields: [categoryId], references: [id])
+  modifierGroupAssignments  MenuItemModifierGroup[]
+  orderItems    OrderItem[]
+
+  @@unique([restaurantId, slug])
+  @@index([tenantId])
+  @@index([restaurantId, categoryId, position])
+  @@index([restaurantId, isActive, isOutOfStock])
+}
+
+// ============================================================
+// MODIFIERS — "Sin cebolla", "Extra queso"
+// Grouped so a dish can have multiple modifier groups.
+// ============================================================
+
+model ModifierGroup {
+  id            String   @id @default(cuid())
+  tenantId      String
+  restaurantId  String
+
+  slug          String                      // "extras-mangu"
+  nameEs        String
+  nameEn        String?
+
+  minSelect     Int      @default(0)        // 0 = optional
+  maxSelect     Int?                        // null = unlimited
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  modifiers     Modifier[]
+  itemAssignments MenuItemModifierGroup[]
+
+  @@unique([restaurantId, slug])
+  @@index([tenantId])
+}
+
+model Modifier {
+  id            String   @id @default(cuid())
+  tenantId      String
+  groupId       String
+
+  slug          String
+  nameEs        String
+  nameEn        String?
+  priceCents    Int      @default(0)        // delta to apply; 0 = free, can be negative
+  isDefault     Boolean  @default(false)
+  isActive      Boolean  @default(true)
+
+  position      Int      @default(0)
+
+  group         ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, slug])
+  @@index([tenantId])
+}
+
+// Junction: which modifier groups apply to which menu items
+model MenuItemModifierGroup {
+  itemId        String
+  groupId       String
+  position      Int      @default(0)
+
+  item          MenuItem      @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  group         ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, groupId])
+  @@index([groupId])
+}
+
+// ============================================================
+// ORDERS
+// ============================================================
+
+model Order {
+  id            String   @id @default(cuid())
+  tenantId      String
+  restaurantId  String
+  tableId       String?
+  sessionId     String?
+  shortCode     String                      // 4-digit human-readable, unique per restaurant per day
+
+  // Status state machine
+  status        OrderStatus @default(RECEIVED)
+  statusHistory Json     @default("[]")     // append-only log: [{status, at, byUserId?}]
+
+  // Customer (anonymous OK; everything optional)
+  customerName  String?
+  customerPhone String?
+  customerEmail String?
+  customerLocale String  @default("es")
+  sendReceiptWhatsapp Boolean @default(true)
+
+  // Totals — all in centavos
+  subtotalCents Int
+  itbisCents    Int
+  serviceCents  Int
+  tipCents      Int      @default(0)
+  tipPct        Decimal? @db.Decimal(5, 2)
+  discountCents Int      @default(0)
+  totalCents    Int
+
+  // Tax doc
+  ncf           String?  // assigned on confirmation
+  ncfType       String   @default("B02")
+  ecfTrackId    String?  // DGII e-CF tracking ID when applicable
+  ecfStatus     OrderEcfStatus @default(NONE)
+  ecfNumber     String?
+  ecfPdfUrl     String?
+
+  // Payment
+  paymentMethod PaymentMethod
+  paymentStatus PaymentStatus @default(PENDING)
+
+  // Split bill
+  splitMode     SplitMode @default(NONE)
+  splitPeople   Int?
+
+  // Notes
+  customerNotes String?
+  staffNotes    String?
+
+  // Timestamps for each major state change
+  receivedAt    DateTime @default(now())
+  preparingAt   DateTime?
+  readyAt       DateTime?
+  servedAt      DateTime?
+  cancelledAt   DateTime?
+  paidAt        DateTime?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id])
+  table         RestaurantTable? @relation(fields: [tableId], references: [id])
+  session       TableSession? @relation(fields: [sessionId], references: [id])
+  items         OrderItem[]
+  payments      Payment[]
+  review        Review?
+
+  @@unique([restaurantId, shortCode, createdAt])
+  @@index([tenantId])
+  @@index([restaurantId, status, createdAt])
+  @@index([restaurantId, createdAt])
+  @@index([sessionId])
+  @@index([tableId])
+  @@index([customerPhone])
+}
+
+enum OrderStatus {
+  RECEIVED       // diner submitted, kitchen hasn't started
+  PREPARING      // kitchen acknowledged, cooking
+  READY          // out of kitchen, waiter to deliver
+  SERVED         // delivered to table
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD           // via Azul / CardNet
+  TRANSFER       // bank transfer
+  HOUSE          // comp / on-the-house
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED     // pre-auth on card
+  PAID           // captured / received
+  REFUNDED
+  FAILED
+}
+
+enum SplitMode {
+  NONE
+  EVEN           // split evenly by N people
+  BY_ITEM        // each diner pays for what they ordered
+}
+
+// ============================================================
+// ORDER ITEMS — line items of an order
+// ============================================================
+
+model OrderItem {
+  id            String   @id @default(cuid())
+  tenantId      String
+  orderId       String
+
+  // Frozen at order time so menu changes don't rewrite history
+  menuItemId    String
+  nameSnapshot  String
+  unitPriceCents Int
+
+  qty           Int
+  notes         String?
+
+  // Modifiers chosen, with frozen names + price deltas
+  modifiers     Json     @default("[]")     // [{slug, nameEs, nameEn, priceCents}]
+
+  lineTotalCents Int
+
+  // Kitchen workflow
+  status        OrderItemStatus @default(PENDING)
+  preparingAt   DateTime?
+  readyAt       DateTime?
+
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem      MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@index([tenantId])
+  @@index([orderId])
+  @@index([menuItemId])
+}
+
+enum OrderItemStatus {
+  PENDING
+  PREPARING
+  READY
+  CANCELLED
+}
+
+// ============================================================
+// PAYMENTS — one order can have multiple payments (split bill)
+// ============================================================
+
+model Payment {
+  id            String   @id @default(cuid())
+  tenantId      String
+  orderId       String
+
+  amountCents   Int
+  method        PaymentMethod
+  status        PaymentStatus @default(PENDING)
+
+  // Gateway specifics
+  gateway       String?  // "azul" | "cardnet" | null for cash
+  gatewayRef    String?  // gateway transaction ID
+  gatewayResp   Json?    // raw response for audit
+
+  // Card specifics (last 4 only — full PAN never touches our DB)
+  cardLast4     String?
+  cardBrand     String?
+
+  // Mesero platform fee on this payment (centavos)
+  platformFeeCents Int   @default(0)
+
+  authorizedAt  DateTime?
+  capturedAt    DateTime?
+  refundedAt    DateTime?
+  failureReason String?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([orderId])
+  @@index([status])
+  @@index([gatewayRef])
+}
+
+// ============================================================
+// LOYALTY — phone-based stamp cards, scoped per restaurant
+// ============================================================
+
+model LoyaltyAccount {
+  id            String   @id @default(cuid())
+  tenantId      String
+  restaurantId  String
+
+  phone         String                      // unique per restaurant
+  name          String?
+
+  stamps        Int      @default(0)
+  rewardsRedeemed Int    @default(0)
+  totalSpentCents Int    @default(0)
+  visits        Int      @default(0)
+  firstVisitAt  DateTime @default(now())
+  lastVisitAt   DateTime @default(now())
+
+  optInMarketing Boolean @default(false)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id])
+
+  @@unique([restaurantId, phone])
+  @@index([tenantId])
+}
+
+// ============================================================
+// REVIEWS — post-meal star ratings
+// ============================================================
+
+model Review {
+  id            String   @id @default(cuid())
+  tenantId      String
+  restaurantId  String
+  orderId       String   @unique
+
+  rating        Int                         // 1–5
+  comment       String?
+  isPublished   Boolean  @default(false)    // restaurant decides to publish
+
+  createdAt     DateTime @default(now())
+
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id])
+  order         Order    @relation(fields: [orderId], references: [id])
+
+  @@index([tenantId])
+  @@index([restaurantId, createdAt])
+  @@index([rating])
+}
+
+// ============================================================
+// NCF RANGES — pre-purchased blocks of fiscal receipt numbers from DGII
+// ============================================================
+
+model NcfRange {
+  id            String   @id @default(cuid())
+  tenantId      String
+  ncfType       String                      // "B01", "B02", etc.
+  prefix        String                      // first 3 chars of NCF (e.g. "B02")
+  rangeFrom     Int                         // sequence start, e.g. 1
+  rangeTo       Int                         // sequence end, e.g. 1000
+  nextSequence  Int                         // current pointer
+  expiresAt     DateTime?
+
+  isActive      Boolean  @default(true)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, ncfType, rangeFrom])
+  @@index([tenantId, ncfType, isActive])
+}
+
+// ============================================================
+// USERS & STAFF
+// Mesero staff and restaurant staff share the User table; the relationship
+// to a Tenant tells us which tenant(s) they belong to and their role(s).
+// ============================================================
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String?
+  phone         String?
+  isMeseroStaff Boolean  @default(false)    // can impersonate tenants for support
+
+  // NextAuth
+  emailVerified DateTime?
+  image         String?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  lastLoginAt   DateTime?
+
+  tenants       UserOnTenant[]
+  shifts        StaffShift[]
+  accounts      Account[]
+  sessions      Session[]
+  auditLogs     AuditLog[]
+
+  @@index([email])
+}
+
+model UserOnTenant {
+  userId        String
+  tenantId      String
+  role          StaffRole @default(WAITER)
+  isActive      Boolean   @default(true)
+
+  // For multi-location tenants: which restaurant(s) does this user work at?
+  // Empty/null = all restaurants in the tenant
+  restaurantIds Json      @default("[]")
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([userId, tenantId])
+  @@index([tenantId, role])
+}
+
+enum StaffRole {
+  OWNER          // full control + billing
+  MANAGER        // operational control, no billing
+  WAITER         // can manage tables and orders
+  KITCHEN        // KDS only
+}
+
+model StaffShift {
+  id            String   @id @default(cuid())
+  tenantId      String
+  restaurantId  String
+  userId        String
+  startedAt     DateTime @default(now())
+  endedAt       DateTime?
+
+  user          User       @relation(fields: [userId], references: [id])
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id])
+
+  @@index([tenantId])
+  @@index([restaurantId, startedAt])
+  @@index([userId])
+}
+
+// ============================================================
+// NextAuth tables (for email magic link auth on dashboard)
+// ============================================================
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ============================================================
+// AUDIT LOG — append-only record of significant actions
+// ============================================================
+
+model AuditLog {
+  id            String   @id @default(cuid())
+  tenantId      String?  // null for Mesero-platform-level events
+  userId        String?
+  action        String   // "order.create", "order.refund", "user.login", etc.
+  resourceType  String   // "order", "menu_item", "tenant", etc.
+  resourceId    String?
+  metadata      Json     @default("{}")
+  ip            String?
+  userAgent     String?
+
+  createdAt     DateTime @default(now())
+
+  tenant        Tenant?  @relation(fields: [tenantId], references: [id])
+  user          User?    @relation(fields: [userId], references: [id])
+
+  @@index([tenantId, createdAt])
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
+}

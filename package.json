@@ -1,0 +1,30 @@
+{
+  "name": "mesero",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mesero — QR-based restaurant ordering platform for the Dominican Republic",
+  "packageManager": "pnpm@9.0.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:customer": "turbo run dev --filter=@mesero/customer",
+    "dev:dashboard": "turbo run dev --filter=@mesero/dashboard",
+    "dev:landing": "turbo run dev --filter=@mesero/landing",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "db:generate": "pnpm --filter @mesero/db db:generate",
+    "db:migrate": "pnpm --filter @mesero/db db:migrate",
+    "db:seed": "pnpm --filter @mesero/db db:seed",
+    "db:studio": "pnpm --filter @mesero/db db:studio",
+    "clean": "turbo run clean && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "^5.4.0",
+    "prettier": "^3.2.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

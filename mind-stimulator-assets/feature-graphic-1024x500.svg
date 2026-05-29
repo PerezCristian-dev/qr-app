@@ -1,0 +1,43 @@
+<svg width="1024" height="500" viewBox="0 0 1024 500" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1024" height="500" fill="#5B4FCF"/>
+
+  <!-- Subtle decorative dots in background -->
+  <g fill="#ffffff" opacity="0.08">
+    <circle cx="100" cy="80" r="4"/>
+    <circle cx="180" cy="420" r="3"/>
+    <circle cx="60" cy="280" r="2"/>
+    <circle cx="280" cy="60" r="2.5"/>
+    <circle cx="420" cy="440" r="3"/>
+    <circle cx="940" cy="100" r="3"/>
+    <circle cx="970" cy="380" r="2"/>
+    <circle cx="880" cy="60" r="2"/>
+  </g>
+
+  <!-- Wordmark on the left -->
+  <g transform="translate(72, 0)">
+    <text x="0" y="220" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Inter, system-ui, sans-serif"
+          font-weight="800" font-size="78" fill="#ffffff" letter-spacing="-2">Mind</text>
+    <text x="0" y="300" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Inter, system-ui, sans-serif"
+          font-weight="800" font-size="78" fill="#ffffff" letter-spacing="-2">Stimulator</text>
+    <text x="4" y="350" font-family="-apple-system, Inter, system-ui, sans-serif"
+          font-weight="500" font-size="22" fill="#ffffff" opacity="0.85" letter-spacing="0.5">Despierta tu mente cada día</text>
+  </g>
+
+  <!-- Icon mark on the right -->
+  <g transform="translate(820, 250)">
+    <!-- soft glow ring -->
+    <circle cx="0" cy="0" r="155" fill="#ffffff" opacity="0.06"/>
+    <circle cx="0" cy="0" r="125" fill="#ffffff" opacity="0.08"/>
+
+    <path d="M 0,-110
+             C 12,-62 35,-42 48,-28
+             L 110,0
+             C 62,12 42,35 28,48
+             L 0,110
+             C -12,62 -35,42 -48,28
+             L -110,0
+             C -62,-12 -42,-35 -28,-48 Z"
+          fill="#ffffff"/>
+    <circle cx="0" cy="0" r="15" fill="#5B4FCF"/>
+  </g>
+</svg>

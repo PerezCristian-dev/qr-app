@@ -1,0 +1,151 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: theme('colors.bg.3');
+    color: theme('colors.ink.DEFAULT');
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: theme('fontFamily.sans');
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+  }
+
+  /* Dashboard overrides — reset phone-frame centering */
+  body.dashboard, body.admin {
+    display: block;
+    padding: 0 !important;
+    background: theme('colors.bg.2');
+  }
+
+  /* Hide native scrollbars on horizontal lists for a cleaner look */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  /* Tabular numbers — stable price columns */
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* App phone-frame container */
+  .app-frame {
+    width: 100%;
+    max-width: 420px;
+    background: theme('colors.bg.DEFAULT');
+    min-height: 100vh;
+    min-height: 100dvh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 0 1px theme('colors.line.DEFAULT');
+  }
+  @media (min-width: 480px) {
+    body {
+      padding: 24px 0;
+    }
+    .app-frame {
+      border-radius: 32px;
+      min-height: 860px;
+      max-height: 920px;
+      overflow: hidden;
+      box-shadow:
+        0 24px 80px rgba(15, 15, 20, 0.18),
+        0 0 0 1px theme('colors.line.DEFAULT');
+    }
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-[18px] py-[14px] rounded-xl font-semibold text-[15px] cursor-pointer transition-transform duration-100 active:scale-[0.98] tracking-tight border-0;
+    font-family: inherit;
+  }
+  .btn-primary {
+    @apply bg-ink text-white hover:bg-ink-2 disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-accent {
+    @apply bg-accent text-white hover:bg-accent-ink;
+  }
+  .btn-ghost {
+    @apply bg-bg-3 text-ink hover:bg-line;
+  }
+  .btn-outline {
+    @apply bg-transparent text-ink border border-line hover:bg-bg-3;
+  }
+  .btn-block {
+    @apply w-full;
+  }
+  .btn-lg {
+    @apply px-5 py-4 text-base;
+  }
+
+  /* Sticky topbar with backdrop blur */
+  .topbar {
+    @apply sticky top-0 z-30 flex items-center justify-between px-[18px] py-3;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .topbar.scrolled {
+    border-bottom-color: theme('colors.line.DEFAULT');
+  }
+
+  .iconbtn {
+    @apply inline-flex items-center justify-center w-9 h-9 rounded-full bg-bg-3 text-ink cursor-pointer transition-all duration-150 active:scale-[0.94] hover:bg-line border-0;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-bg-3 text-ink-2 leading-none;
+  }
+  .chip-accent {
+    @apply bg-accent-soft text-accent-ink;
+  }
+  .chip-warn {
+    @apply bg-warn-soft text-warn;
+  }
+
+  /* Form input */
+  .form-input {
+    @apply w-full px-3.5 py-3 bg-bg-2 border border-transparent rounded-xl text-[15px] outline-none transition-all duration-150 focus:bg-white focus:border-ink;
+    font-family: inherit;
+  }
+
+  .total-row {
+    @apply flex justify-between py-1.5 text-sm text-muted;
+  }
+  .total-row-grand {
+    @apply text-lg font-bold text-ink pt-3.5 border-t border-line mt-2.5;
+  }
+
+  /* Pulsing live dot */
+  .pulse-dot {
+    @apply w-2 h-2 rounded-full bg-accent animate-pulse-dot;
+  }
+
+  /* Dashboard form fields */
+  .form-field {
+    @apply w-full px-3 py-2.5 bg-bg-2 border border-line rounded-xl text-[14px] outline-none focus:border-ink focus:bg-white transition-colors;
+  }
+}

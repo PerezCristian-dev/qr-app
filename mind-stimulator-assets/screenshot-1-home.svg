@@ -1,0 +1,142 @@
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7B6FE5"/>
+      <stop offset="100%" stop-color="#5B4FCF"/>
+    </linearGradient>
+    <linearGradient id="card1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF8E53"/>
+      <stop offset="100%" stop-color="#FE6B8B"/>
+    </linearGradient>
+    <linearGradient id="card2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#43E97B"/>
+      <stop offset="100%" stop-color="#38F9D7"/>
+    </linearGradient>
+    <linearGradient id="card3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4FACFE"/>
+      <stop offset="100%" stop-color="#00F2FE"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1080" height="1920" fill="#F7F5FF"/>
+
+  <!-- Status bar -->
+  <g font-family="-apple-system, Inter, system-ui, sans-serif">
+    <text x="60" y="68" font-size="32" font-weight="600" fill="#1A1A2E">9:41</text>
+    <g transform="translate(940, 44)" fill="#1A1A2E">
+      <rect x="0" y="6" width="6" height="14" rx="1.5"/>
+      <rect x="10" y="2" width="6" height="18" rx="1.5"/>
+      <rect x="20" y="-2" width="6" height="22" rx="1.5"/>
+      <circle cx="50" cy="14" r="9" fill="none" stroke="#1A1A2E" stroke-width="2"/>
+      <path d="M 47 14 L 53 14 M 50 11 L 50 17" stroke="#1A1A2E" stroke-width="2" stroke-linecap="round"/>
+      <rect x="65" y="6" width="36" height="16" rx="3" fill="none" stroke="#1A1A2E" stroke-width="2"/>
+      <rect x="68" y="9" width="28" height="10" rx="1.5" fill="#1A1A2E"/>
+    </g>
+  </g>
+
+  <!-- Hero header -->
+  <rect x="0" y="100" width="1080" height="540" fill="url(#hero)"/>
+
+  <!-- Logo mark in header -->
+  <g transform="translate(60, 170)">
+    <rect x="0" y="0" width="84" height="84" rx="22" fill="#ffffff" opacity="0.18"/>
+    <g transform="translate(42, 42)">
+      <path d="M 0,-26 C 3,-15 9,-10 12,-7 L 26,0 C 15,3 10,9 7,12 L 0,26 C -3,15 -9,10 -12,7 L -26,0 C -15,-3 -10,-9 -7,-12 Z" fill="#ffffff"/>
+    </g>
+  </g>
+
+  <!-- Greeting -->
+  <g font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" fill="#ffffff">
+    <text x="60" y="320" font-size="34" opacity="0.85" font-weight="500">Buenos días</text>
+    <text x="60" y="380" font-size="58" font-weight="800" letter-spacing="-1.5">Listo para entrenar?</text>
+  </g>
+
+  <!-- Streak badge -->
+  <g transform="translate(60, 440)">
+    <rect x="0" y="0" width="280" height="80" rx="40" fill="#ffffff" opacity="0.18"/>
+    <text x="36" y="52" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="36">🔥</text>
+    <text x="92" y="55" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="30" font-weight="700" fill="#ffffff">7 días seguidos</text>
+  </g>
+
+  <!-- Section: Sesión de hoy -->
+  <text x="60" y="744" font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" font-size="40" font-weight="800" fill="#1A1A2E" letter-spacing="-1">Tu sesión de hoy</text>
+
+  <!-- Today's session card -->
+  <g transform="translate(60, 780)">
+    <rect x="0" y="0" width="960" height="240" rx="32" fill="url(#card1)"/>
+    <text x="40" y="70" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="22" font-weight="600" fill="#ffffff" opacity="0.9">SESIÓN GUIADA · 12 min</text>
+    <text x="40" y="130" font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" font-size="48" font-weight="800" fill="#ffffff" letter-spacing="-1">Enfoque profundo</text>
+    <text x="40" y="178" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="24" fill="#ffffff" opacity="0.85">Memoria + atención visual</text>
+    <g transform="translate(820, 120)">
+      <circle cx="0" cy="0" r="58" fill="#ffffff"/>
+      <path d="M -16,-22 L 24,0 L -16,22 Z" fill="#FE6B8B"/>
+    </g>
+  </g>
+
+  <!-- Section header: Ejercicios -->
+  <text x="60" y="1130" font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" font-size="40" font-weight="800" fill="#1A1A2E" letter-spacing="-1">Ejercicios rápidos</text>
+
+  <!-- Three quick exercise cards in a row -->
+  <g transform="translate(60, 1170)">
+    <rect x="0" y="0" width="300" height="320" rx="28" fill="url(#card2)"/>
+    <text x="32" y="60" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="50">🧠</text>
+    <text x="32" y="200" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="24" font-weight="700" fill="#ffffff" opacity="0.9">3 MIN</text>
+    <text x="32" y="248" font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="-0.5">Memoria</text>
+    <text x="32" y="288" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="22" fill="#ffffff" opacity="0.9">Secuencias</text>
+  </g>
+  <g transform="translate(390, 1170)">
+    <rect x="0" y="0" width="300" height="320" rx="28" fill="url(#card3)"/>
+    <text x="32" y="60" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="50">⚡</text>
+    <text x="32" y="200" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="24" font-weight="700" fill="#ffffff" opacity="0.9">5 MIN</text>
+    <text x="32" y="248" font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="-0.5">Reflejos</text>
+    <text x="32" y="288" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="22" fill="#ffffff" opacity="0.9">Velocidad</text>
+  </g>
+  <g transform="translate(720, 1170)">
+    <rect x="0" y="0" width="300" height="320" rx="28" fill="#5B4FCF"/>
+    <text x="32" y="60" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="50">🎯</text>
+    <text x="32" y="200" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="24" font-weight="700" fill="#ffffff" opacity="0.9">4 MIN</text>
+    <text x="32" y="248" font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="-0.5">Atención</text>
+    <text x="32" y="288" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="22" fill="#ffffff" opacity="0.9">Concentración</text>
+  </g>
+
+  <!-- Stats teaser -->
+  <text x="60" y="1610" font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" font-size="40" font-weight="800" fill="#1A1A2E" letter-spacing="-1">Tu progreso</text>
+  <g transform="translate(60, 1650)">
+    <rect x="0" y="0" width="960" height="160" rx="28" fill="#ffffff" stroke="#E8E4F8" stroke-width="2"/>
+    <g transform="translate(40, 40)">
+      <text x="0" y="36" font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" font-size="44" font-weight="800" fill="#5B4FCF">87</text>
+      <text x="0" y="78" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="22" fill="#6B6B7E">sesiones</text>
+    </g>
+    <g transform="translate(280, 40)">
+      <text x="0" y="36" font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" font-size="44" font-weight="800" fill="#FE6B8B">+18%</text>
+      <text x="0" y="78" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="22" fill="#6B6B7E">memoria</text>
+    </g>
+    <g transform="translate(560, 40)">
+      <text x="0" y="36" font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" font-size="44" font-weight="800" fill="#43E97B">+24%</text>
+      <text x="0" y="78" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="22" fill="#6B6B7E">enfoque</text>
+    </g>
+  </g>
+
+  <!-- Bottom nav -->
+  <rect x="0" y="1820" width="1080" height="100" fill="#ffffff"/>
+  <line x1="0" y1="1820" x2="1080" y2="1820" stroke="#E8E4F8" stroke-width="1.5"/>
+  <g font-family="-apple-system, Inter, system-ui, sans-serif" font-size="18" font-weight="600">
+    <g transform="translate(135, 1853)" text-anchor="middle">
+      <text x="0" y="14" font-size="32">🏠</text>
+      <text x="0" y="42" fill="#5B4FCF">Inicio</text>
+    </g>
+    <g transform="translate(405, 1853)" text-anchor="middle">
+      <text x="0" y="14" font-size="32" opacity="0.45">📊</text>
+      <text x="0" y="42" fill="#9A9AB0">Progreso</text>
+    </g>
+    <g transform="translate(675, 1853)" text-anchor="middle">
+      <text x="0" y="14" font-size="32" opacity="0.45">🎯</text>
+      <text x="0" y="42" fill="#9A9AB0">Retos</text>
+    </g>
+    <g transform="translate(945, 1853)" text-anchor="middle">
+      <text x="0" y="14" font-size="32" opacity="0.45">👤</text>
+      <text x="0" y="42" fill="#9A9AB0">Perfil</text>
+    </g>
+  </g>
+</svg>

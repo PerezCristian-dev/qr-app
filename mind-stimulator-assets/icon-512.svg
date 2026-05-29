@@ -1,0 +1,15 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="115" ry="115" fill="#5B4FCF"/>
+  <g transform="translate(256, 256)">
+    <path d="M 0,-160
+             C 18,-90 50,-60 70,-40
+             L 160,0
+             C 90,18 60,50 40,70
+             L 0,160
+             C -18,90 -50,60 -70,40
+             L -160,0
+             C -90,-18 -60,-50 -40,-70 Z"
+          fill="#ffffff"/>
+    <circle cx="0" cy="0" r="22" fill="#5B4FCF"/>
+  </g>
+</svg>

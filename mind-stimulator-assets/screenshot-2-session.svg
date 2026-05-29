@@ -1,0 +1,85 @@
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5B4FCF"/>
+      <stop offset="100%" stop-color="#3D2FAF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.25"/>
+      <stop offset="60%" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Full background -->
+  <rect width="1080" height="1920" fill="url(#bg)"/>
+
+  <!-- Status bar -->
+  <g font-family="-apple-system, Inter, system-ui, sans-serif" fill="#ffffff">
+    <text x="60" y="68" font-size="32" font-weight="600">9:41</text>
+    <g transform="translate(940, 44)">
+      <rect x="0" y="6" width="6" height="14" rx="1.5" fill="#ffffff"/>
+      <rect x="10" y="2" width="6" height="18" rx="1.5" fill="#ffffff"/>
+      <rect x="20" y="-2" width="6" height="22" rx="1.5" fill="#ffffff"/>
+      <circle cx="50" cy="14" r="9" fill="none" stroke="#ffffff" stroke-width="2"/>
+      <path d="M 47 14 L 53 14 M 50 11 L 50 17" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+      <rect x="65" y="6" width="36" height="16" rx="3" fill="none" stroke="#ffffff" stroke-width="2"/>
+      <rect x="68" y="9" width="28" height="10" rx="1.5" fill="#ffffff"/>
+    </g>
+  </g>
+
+  <!-- Top bar with back + progress -->
+  <g transform="translate(0, 130)">
+    <g transform="translate(60, 0)">
+      <rect x="0" y="0" width="80" height="80" rx="40" fill="#ffffff" opacity="0.16"/>
+      <path d="M 50 28 L 32 40 L 50 52" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+    <text x="540" y="52" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" font-size="28" font-weight="700" fill="#ffffff">Sesión 4 de 7</text>
+    <text x="540" y="84" text-anchor="middle" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="22" fill="#ffffff" opacity="0.7">Memoria visual · 45 seg</text>
+  </g>
+
+  <!-- Progress bar -->
+  <g transform="translate(60, 250)">
+    <rect x="0" y="0" width="960" height="10" rx="5" fill="#ffffff" opacity="0.2"/>
+    <rect x="0" y="0" width="548" height="10" rx="5" fill="#ffffff"/>
+  </g>
+
+  <!-- Glow behind central element -->
+  <circle cx="540" cy="850" r="500" fill="url(#glow)"/>
+
+  <!-- Central exercise area: a 4-cell memory grid -->
+  <g transform="translate(540, 850)">
+    <!-- Grid cells with colored dots representing the memory pattern -->
+    <g>
+      <!-- top-left -->
+      <rect x="-360" y="-360" width="320" height="320" rx="36" fill="#ffffff" opacity="0.1"/>
+      <circle cx="-200" cy="-200" r="80" fill="#FE6B8B"/>
+      <!-- top-right -->
+      <rect x="40" y="-360" width="320" height="320" rx="36" fill="#ffffff" opacity="0.1"/>
+      <!-- bottom-left -->
+      <rect x="-360" y="40" width="320" height="320" rx="36" fill="#ffffff" opacity="0.1"/>
+      <!-- bottom-right (this one is highlighted/active) -->
+      <rect x="40" y="40" width="320" height="320" rx="36" fill="#ffffff"/>
+      <circle cx="200" cy="200" r="80" fill="#43E97B"/>
+    </g>
+  </g>
+
+  <!-- Instruction below grid -->
+  <g transform="translate(540, 1430)" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" fill="#ffffff">
+    <text y="0" font-size="44" font-weight="800" letter-spacing="-1">¿En qué orden aparecieron?</text>
+    <text y="50" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="26" opacity="0.75">Toca los círculos en la secuencia correcta</text>
+  </g>
+
+  <!-- Timer pill -->
+  <g transform="translate(420, 1530)">
+    <rect x="0" y="0" width="240" height="84" rx="42" fill="#ffffff" opacity="0.18"/>
+    <text x="40" y="56" font-family="-apple-system, Inter, system-ui, sans-serif" font-size="34">⏱</text>
+    <text x="100" y="56" font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" font-size="36" font-weight="700" fill="#ffffff">0:32</text>
+  </g>
+
+  <!-- Action button -->
+  <g transform="translate(60, 1700)">
+    <rect x="0" y="0" width="960" height="120" rx="60" fill="#ffffff"/>
+    <text x="480" y="78" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif" font-size="34" font-weight="800" fill="#5B4FCF" letter-spacing="-0.5">Comenzar</text>
+  </g>
+</svg>
