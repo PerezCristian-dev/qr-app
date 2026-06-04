@@ -39,6 +39,76 @@
   to   { opacity: 1; transform: translateX(0); }
 }
 
+/* Scroll-reveal directions */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes reveal-left {
+  from { opacity: 0; transform: translateX(-30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes reveal-right {
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes reveal-scale {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Shimmer sweep */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+/* Pulsing glow on CTA button */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(99,102,241,0.4), 0 8px 32px rgba(99,102,241,0.3); }
+  50%       { box-shadow: 0 0 0 1px rgba(99,102,241,0.7), 0 8px 48px rgba(99,102,241,0.6), 0 0 80px rgba(99,102,241,0.2); }
+}
+
+/* Ping ring around avatar */
+@keyframes ping-ring {
+  0%   { transform: scale(1);   opacity: 0.6; }
+  70%  { transform: scale(1.5); opacity: 0; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* Hero gradient background shift */
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50%       { background-position: 100% 50%; }
+}
+
+/* Particle float variants */
+@keyframes particle-a {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+  33%       { transform: translate(12px, -18px) scale(1.1); opacity: 0.8; }
+  66%       { transform: translate(-8px, -10px) scale(0.9); opacity: 0.4; }
+}
+
+@keyframes particle-b {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.35; }
+  40%       { transform: translate(-14px, -22px) scale(1.2); opacity: 0.65; }
+  70%       { transform: translate(6px, -12px) scale(0.85); opacity: 0.3; }
+}
+
+@keyframes particle-c {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.45; }
+  50%       { transform: translate(16px, -14px) scale(1.15); opacity: 0.7; }
+}
+
+/* Dashed line draw-in */
+@keyframes dash-draw {
+  from { stroke-dashoffset: 200; }
+  to   { stroke-dashoffset: 0; }
+}
+
 /* ── Animation utilities ── */
 @layer utilities {
   .nav-border {
@@ -73,8 +143,80 @@
     animation: slide-right 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
+  /* Scroll reveal triggers */
+  .reveal-up    { animation: reveal-up    0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .reveal-left  { animation: reveal-left  0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .reveal-right { animation: reveal-right 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .reveal-scale { animation: reveal-scale 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+  /* Pre-reveal hidden state */
+  .reveal-hidden { opacity: 0; }
+
+  /* Shimmer button */
+  .animate-shimmer {
+    background: linear-gradient(
+      110deg,
+      rgba(255,255,255,0)    0%,
+      rgba(255,255,255,0)   35%,
+      rgba(255,255,255,0.18) 50%,
+      rgba(255,255,255,0)   65%,
+      rgba(255,255,255,0)  100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2.4s linear infinite;
+  }
+
+  /* Icon shimmer overlay */
+  .icon-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  .icon-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 0%,
+      transparent 35%,
+      rgba(255,255,255,0.25) 50%,
+      transparent 65%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    background-position: -200% center;
+    border-radius: inherit;
+    transition: none;
+  }
+  .group:hover .icon-shimmer::after {
+    animation: shimmer 0.8s linear forwards;
+  }
+
+  /* Pulsing CTA glow */
+  .animate-pulse-glow {
+    animation: pulse-glow 2.2s ease-in-out infinite;
+  }
+
+  /* Avatar ping ring */
+  .animate-ping-ring {
+    animation: ping-ring 2s ease-out infinite;
+  }
+
+  /* Gradient shift hero */
+  .animate-gradient-shift {
+    background-size: 300% 300%;
+    animation: gradient-shift 8s ease infinite;
+  }
+
+  /* Particles */
+  .animate-particle-a { animation: particle-a 7s ease-in-out infinite; }
+  .animate-particle-b { animation: particle-b 9s ease-in-out infinite; }
+  .animate-particle-c { animation: particle-c 5s ease-in-out infinite; }
+
   /* Stagger delays */
+  .delay-50  { animation-delay: 50ms; }
   .delay-100 { animation-delay: 100ms; }
+  .delay-150 { animation-delay: 150ms; }
   .delay-200 { animation-delay: 200ms; }
   .delay-300 { animation-delay: 300ms; }
   .delay-400 { animation-delay: 400ms; }
@@ -82,4 +224,22 @@
   .delay-600 { animation-delay: 600ms; }
   .delay-700 { animation-delay: 700ms; }
   .delay-800 { animation-delay: 800ms; }
+
+  /* Icon glow on group-hover — pure CSS, no JS handlers needed */
+  .group:hover .icon-shimmer {
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.55);
+  }
+
+  /* Step number glow on hover */
+  .step-num-glow {
+    background: linear-gradient(135deg, #818CF8 0%, #6366F1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+    transition: filter 0.3s ease;
+  }
+  .group:hover .step-num-glow {
+    filter: drop-shadow(0 0 12px rgba(99,102,241,0.8));
+  }
 }

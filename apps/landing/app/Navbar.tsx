@@ -90,7 +90,7 @@ export default function Navbar() {
             className="ml-1 px-4 py-2 text-sm font-semibold text-white rounded-lg transition-all hover:opacity-90 active:scale-95 shadow-sm"
             style={{ background: '#6366F1' }}
           >
-            Empezar gratis
+            Empezar ahora
           </a>
         </nav>
       </div>
